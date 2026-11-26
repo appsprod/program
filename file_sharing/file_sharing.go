@@ -207,13 +207,16 @@ func handleDownload(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if info.IsDir() {
-		w.Header().Set("Content-Type", "application/zip")
-		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"%s.zip\"", filepath.Base(targetPath)))
+		zipFile, err := os.CreateTemp("", "file-sharing-*.zip")
+		if err != nil {
+			http.Error(w, "Error preparing zip", http.StatusInternalServerError)
+			return
+		}
+		zipPath := zipFile.Name()
+		defer os.Remove(zipPath)
 
-		zw := zip.NewWriter(w)
-		defer zw.Close()
-
-		err := filepath.Walk(targetPath, func(path string, walkInfo os.FileInfo, walkErr error) error {
+		zw := zip.NewWriter(zipFile)
+		walkErr := filepath.Walk(targetPath, func(path string, walkInfo os.FileInfo, walkErr error) error {
 			if walkErr != nil {
 				return walkErr
 			}
@@ -230,7 +233,7 @@ func handleDownload(w http.ResponseWriter, r *http.Request) {
 				return err
 			}
 
-			zipFile, err := zw.Create(filepath.ToSlash(relPath))
+			zipEntry, err := zw.Create(filepath.ToSlash(relPath))
 			if err != nil {
 				return err
 			}
@@ -239,15 +242,33 @@ func handleDownload(w http.ResponseWriter, r *http.Request) {
 			if err != nil {
 				return err
 			}
-			defer fsFile.Close()
-
-			_, err = io.Copy(zipFile, fsFile)
-			return err
+			_, copyErr := io.Copy(zipEntry, fsFile)
+			closeErr := fsFile.Close()
+			if copyErr != nil {
+				return copyErr
+			}
+			return closeErr
 		})
 
-		if err != nil {
+		if walkErr != nil {
+			zw.Close()
+			zipFile.Close()
 			http.Error(w, "Error creating zip", http.StatusInternalServerError)
+			return
 		}
+		if err := zw.Close(); err != nil {
+			zipFile.Close()
+			http.Error(w, "Error finalizing zip", http.StatusInternalServerError)
+			return
+		}
+		if err := zipFile.Close(); err != nil {
+			http.Error(w, "Error finalizing zip", http.StatusInternalServerError)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/zip")
+		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"%s.zip\"", filepath.Base(targetPath)))
+		http.ServeFile(w, r, zipPath)
 		return
 	}
 
@@ -448,10 +469,23 @@ const htmlUI = `<!DOCTYPE html>
         .btn-warning:hover { background: #e0a800; }
         .btn-info { background: #17a2b8; }
         .btn-info:hover { background: #138496; }
+        .toast { position: fixed; top: 18px; right: 18px; z-index: 2000; max-width: min(420px, calc(100vw - 36px)); padding: 14px 18px; border-radius: 6px; background: #28a745; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.2); opacity: 0; transform: translateY(-10px); pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; }
+        .toast.visible { opacity: 1; transform: translateY(0); }
+        .transfer-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1100; }
+        .transfer-overlay.active { display: flex; }
+        .transfer-dialog { background: #fff; border-radius: 8px; width: 90%; max-width: 460px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .transfer-title { font-weight: bold; margin-bottom: 12px; overflow-wrap: anywhere; }
+        .progress-track { height: 20px; background: #e9ecef; border-radius: 10px; overflow: hidden; }
+        .progress-fill { width: 0; height: 100%; background: #007bff; transition: width 0.2s ease; }
+        .progress-fill.indeterminate { width: 35%; animation: progress-slide 1.2s ease-in-out infinite alternate; }
+        .transfer-details { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 0.85rem; color: #555; }
+        .transfer-eta { margin-top: 8px; font-size: 0.85rem; color: #555; }
+        @keyframes progress-slide { from { transform: translateX(0); } to { transform: translateX(185%); } }
     </style>
 </head>
 <body>
 
+    <div class="toast" id="successToast" role="status" aria-live="polite"></div>
     <h2>SIMPLE FILE BRIDGE</h2>
 
     <div class="grid">
@@ -493,6 +527,20 @@ const htmlUI = `<!DOCTYPE html>
         </div>
     </div>
 
+    <div class="transfer-overlay" id="transferOverlay" role="status" aria-live="polite">
+        <div class="transfer-dialog">
+            <div class="transfer-title" id="transferTitle">Transferring file...</div>
+            <div class="progress-track">
+                <div class="progress-fill" id="transferProgress"></div>
+            </div>
+            <div class="transfer-details">
+                <span id="transferPercent">0%</span>
+                <span id="transferBytes">0 B</span>
+            </div>
+            <div class="transfer-eta" id="transferETA">Estimating remaining time...</div>
+        </div>
+    </div>
+
     <!-- MODAL POPUP PREVIEW -->
     <div class="modal-overlay" id="previewModal">
         <div class="modal">
@@ -525,6 +573,7 @@ const htmlUI = `<!DOCTYPE html>
         let currentModalMode = ""; // 'server' or 'user'
         let activeServerFileName = "";
         let activeUserFileIndex = -1;
+        let toastTimer;
 
         // Ekstensi file yang didukung untuk Preview / Edit
         const viewableExts = ['.txt', '.json', '.xml', '.csv', '.log', '.md', '.html', '.css', '.js', '.go', '.py', '.sh', '.bat', '.ini', '.yaml', '.yml'];
@@ -650,15 +699,68 @@ const htmlUI = `<!DOCTYPE html>
 
         function copyServerToUser() {
             if (selectedServerItems.size === 0) return;
-            selectedServerItems.forEach(name => {
-                const filePath = currentServerPath ? currentServerPath + '/' + name : name;
-                const a = document.createElement('a');
-                a.href = '/api/download?path=' + encodeURIComponent(filePath);
-                a.download = name;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            });
+            downloadSelectedFiles();
+        }
+
+        async function downloadSelectedFiles() {
+            const items = Array.from(selectedServerItems).map(name => ({
+                name,
+                item: serverFilesData.find(file => file.name === name)
+            }));
+            let completed = 0;
+
+            try {
+                for (const entry of items) {
+                    const filePath = currentServerPath ? currentServerPath + '/' + entry.name : entry.name;
+                    const title = "Downloading " + entry.name + " (" + (completed + 1) + "/" + items.length + ")";
+                    const startedAt = Date.now();
+                    showTransfer(title);
+
+                    const response = await fetch('/api/download?path=' + encodeURIComponent(filePath));
+                    if (!response.ok) {
+                        const message = await response.text();
+                        throw new Error(message || "Download failed for " + entry.name);
+                    }
+
+                    const headerTotal = Number(response.headers.get('Content-Length')) || 0;
+                    const total = headerTotal || (!entry.item || entry.item.is_dir ? 0 : entry.item.size);
+                    const chunks = [];
+                    let loaded = 0;
+
+                    if (response.body && response.body.getReader) {
+                        const reader = response.body.getReader();
+                        while (true) {
+                            const result = await reader.read();
+                            if (result.done) break;
+                            chunks.push(result.value);
+                            loaded += result.value.length;
+                            updateTransferProgress(title, loaded, total, startedAt);
+                        }
+                    } else {
+                        const blob = await response.blob();
+                        chunks.push(blob);
+                        loaded = blob.size;
+                        updateTransferProgress(title, loaded, total, startedAt);
+                    }
+
+                    const blob = new Blob(chunks, { type: response.headers.get('Content-Type') || 'application/octet-stream' });
+                    updateTransferProgress(title, loaded, total || loaded, startedAt, true);
+                    const link = document.createElement('a');
+                    link.href = URL.createObjectURL(blob);
+                    link.download = entry.item && entry.item.is_dir ? entry.name + '.zip' : entry.name;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+                    completed++;
+                }
+
+                hideTransfer();
+                showSuccessToast(completed + " file(s) downloaded successfully!");
+            } catch (error) {
+                hideTransfer();
+                alert("Download failed: " + error.message);
+            }
         }
 
         // --- USER SIDE LOGIC ---
@@ -738,24 +840,41 @@ const htmlUI = `<!DOCTYPE html>
 
             const btn = document.getElementById('btnCopyServer');
             btn.disabled = true;
-            btn.innerText = "Copying...";
+            btn.innerText = "Uploading...";
+            const startedAt = Date.now();
+            const uploadTitle = "Uploading " + selectedUserFiles.length + " file(s)";
+            showTransfer(uploadTitle);
 
             try {
-                const res = await fetch('/api/upload?path=' + encodeURIComponent(currentServerPath), {
-                    method: 'POST',
-                    body: formData
+                await new Promise((resolve, reject) => {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('POST', '/api/upload?path=' + encodeURIComponent(currentServerPath));
+                    xhr.upload.addEventListener('progress', event => {
+                        updateTransferProgress(uploadTitle, event.loaded, event.lengthComputable ? event.total : 0, startedAt);
+                    });
+                    xhr.addEventListener('load', () => {
+                        if (xhr.status >= 200 && xhr.status < 300) {
+                            resolve();
+                        } else {
+                            reject(new Error(xhr.responseText || "Upload failed."));
+                        }
+                    });
+                    xhr.addEventListener('error', () => reject(new Error("Network error during upload.")));
+                    xhr.addEventListener('abort', () => reject(new Error("Upload was cancelled.")));
+                    xhr.send(formData);
                 });
 
-                if (res.ok) {
-                    alert('Copy successfully completed!');
+                updateTransferProgress(uploadTitle, 1, 1, startedAt, true);
+                hideTransfer();
+                showSuccessToast('Upload successfully completed!');
+                if (selectedUserFiles.length > 0) {
                     selectedUserFiles = [];
                     handleUserFilesSelect([]);
                     loadServerFiles(currentServerPath);
-                } else {
-                    alert('Failed to copy files to server.');
                 }
-            } catch (e) {
-                alert('Network error during copy operation.');
+            } catch (error) {
+                hideTransfer();
+                alert("Upload failed: " + error.message);
             } finally {
                 btn.disabled = false;
                 btn.innerText = "← COPY (To Server)";
@@ -810,7 +929,7 @@ const htmlUI = `<!DOCTYPE html>
                         body: content
                     });
                     if (res.ok) {
-                        alert('File updated on server successfully!');
+                        showSuccessToast('File updated on server successfully!');
                         closeModal();
                         loadServerFiles(currentServerPath);
                     } else {
@@ -824,7 +943,7 @@ const htmlUI = `<!DOCTYPE html>
                 const oldFile = selectedUserFiles[activeUserFileIndex];
                 const updatedFile = new File([content], oldFile.name, { type: oldFile.type, lastModified: Date.now() });
                 selectedUserFiles[activeUserFileIndex] = updatedFile;
-                alert('Local changes applied. Click "COPY (To Server)" to upload!');
+                showSuccessToast('Local changes applied. Click "COPY (To Server)" to upload!');
                 closeModal();
             }
         }
@@ -851,10 +970,10 @@ const htmlUI = `<!DOCTYPE html>
             document.body.removeChild(tempInput);
 
             if (success) {
-                alert('Content copied to clipboard!');
+                showSuccessToast('Content copied to clipboard!');
             } else if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(textToCopy).then(() => {
-                    alert('Content copied to clipboard!');
+                    showSuccessToast('Content copied to clipboard!');
                 }).catch(() => {
                     alert('Failed to copy text. Please select and copy manually.');
                 });
@@ -882,6 +1001,68 @@ const htmlUI = `<!DOCTYPE html>
         }
 
         // --- UTILS ---
+        function showSuccessToast(message) {
+            const toast = document.getElementById('successToast');
+            toast.innerText = message;
+            toast.classList.add('visible');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('visible'), 3500);
+        }
+
+        function showTransfer(title) {
+            document.getElementById('transferTitle').innerText = title;
+            document.getElementById('transferProgress').classList.add('indeterminate');
+            document.getElementById('transferProgress').style.width = '0%';
+            document.getElementById('transferPercent').innerText = '...';
+            document.getElementById('transferBytes').innerText = '0 B';
+            document.getElementById('transferETA').innerText = 'Estimating remaining time...';
+            document.getElementById('transferOverlay').classList.add('active');
+        }
+
+        function updateTransferProgress(title, loaded, total, startedAt, done) {
+            const percentEl = document.getElementById('transferPercent');
+            const progressEl = document.getElementById('transferProgress');
+            const etaEl = document.getElementById('transferETA');
+            const percent = total > 0 ? Math.min(100, Math.floor(loaded / total * 100)) : 0;
+
+            document.getElementById('transferTitle').innerText = title;
+            document.getElementById('transferBytes').innerText = formatBytes(loaded) + (total > 0 ? ' / ' + formatBytes(total) : ' transferred');
+            progressEl.classList.toggle('indeterminate', total <= 0 && !done);
+            progressEl.style.width = total > 0 ? percent + '%' : (done ? '100%' : '');
+            percentEl.innerText = total > 0 || done ? (done ? '100%' : percent + '%') : '...';
+
+            if (done) {
+                etaEl.innerText = 'Complete';
+                return;
+            }
+            if (total <= 0) {
+                etaEl.innerText = 'Estimating remaining time...';
+                return;
+            }
+
+            const elapsedSeconds = (Date.now() - startedAt) / 1000;
+            const bytesPerSecond = elapsedSeconds > 0 ? loaded / elapsedSeconds : 0;
+            if (bytesPerSecond <= 0 || loaded === 0) {
+                etaEl.innerText = 'Estimating remaining time...';
+                return;
+            }
+            etaEl.innerText = 'Estimated time remaining: ' + formatDuration((total - loaded) / bytesPerSecond);
+        }
+
+        function hideTransfer() {
+            document.getElementById('transferOverlay').classList.remove('active');
+        }
+
+        function formatDuration(seconds) {
+            const remaining = Math.max(0, Math.ceil(seconds));
+            const hours = Math.floor(remaining / 3600);
+            const minutes = Math.floor((remaining % 3600) / 60);
+            const secs = remaining % 60;
+            if (hours > 0) return hours + 'h ' + minutes + 'm';
+            if (minutes > 0) return minutes + 'm ' + secs + 's';
+            return secs + 's';
+        }
+
         function formatBytes(bytes) {
             if (bytes === 0) return '0 B';
             const k = 1024;
