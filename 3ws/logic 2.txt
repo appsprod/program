@@ -1,0 +1,73 @@
+coba analzye foto ini
+
+D:\b7_3ws\assets\tampilan_3ws.png
+
+kan ada info 
+
+packing info
+
+1 MB = 50 pack
+1 Pallet = 24 MB
+
+nah, buat agar capture agent (bukan yang ini ya D:\b7_3ws\B7CaptureAgent_comp.py , bukan compounding, tapi yang D:\b7_3ws\B7CaptureAgent.py dan file file yang berhubungan) agar bisa ngerecord data di layar itu, intinya data record sebelumnya udah ada buat ngerecord kaya WO KEMAS KODE PRODUK	KODE BATCH PALLET	KARTON nah gw mau supaya bisa record data jumlah
+
+packing info
+
+1 MB = 50 pack
+1 Pallet = 24 MB (tapi ini jangan hardcoded ya karena tiap produk itu beda)
+
+
+
+dan nanti tambah row rendemen di D:\b7_3ws\templates\dashboard.html menjadi
+
+WO KEMAS	MESIN	KODE PRODUK	KODE BATCH	AKUMULASI BATCH	START	END	PALLET	KARTON RENDEMEN
+
+dengan skema perhitungan seperti contoh ini,
+
+
+ini data awal 
+
+
+
+262007920-100	ILAPAK 9/10	LNKOA	JM306 1K	15	2026-12-04 09:10:19	RUNNING	02	0015
+
+
+nah kan di dapat info pallet = 2 dan karton 15
+
+terus liat D:\b7_3ws\assets\master_data.txt kan untuk kode produk LNKOA adalah LNKOA CARTONING	8789
+LNKOA MANUAL	8789
+
+
+
+nah berarti mengikuti rumus
+
+packing info
+
+1 MB = 50 pack
+1 Pallet = 24 MB 
+
+dan jumlah info pallet = 2 dan karton 15
+
+nah di atas di baca kalau sekarang di palet ke dua dengan jumlah karton sudah ada 15, berarti real nya pallet pertama sudah full dengan jumlah 24 karton + 15 karton (pallet 2) = total 39 karton
+
+nah dari sini dihitung lagi 39 karton * 50 pack = 1950
+
+nah yang 1950 / 8789 = 0.22 tapi tulis aja 22%
+
+nah 22% ini di tampilin sebagai rendemen sehingga yang tampil di dashboard
+
+
+
+
+WO KEMAS	MESIN	KODE PRODUK	KODE BATCH	AKUMULASI BATCH	START	END	PALLET	KARTON RENDEMEN
+262007920-100	ILAPAK 9/10	LNKOA	JM306 1K	15	2026-12-04 09:10:19	RUNNING	02	0015 22%
+
+
+rendemen jangan di lock max nya 100% doang ya, karena rendemen bisa aja 100.34 100.8 101 jadi ya hitung sesuai data yang muncul aja, sampai sini paham kan, kerjakan
+
+
+
+
+
+
+
