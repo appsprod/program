@@ -1,0 +1,34 @@
+Isi dari row "end"
+Itu kan status runing/idle atau berahir jadi timestamp kalau sudah menyentuh pallet dan karton terakhir,
+Perbaiki/update fitur berikut :
+Pada row "end" tambah icon tanda seru "!" Dengan wrapper biru, atau warna apa yang penting biar ter notice, sebenarnya ini sebagai fungsi kek "more" tapi biar gak kepanjangan pake tanda seru aja,
+Nah pas di klik, itu muncul pop up (jangan ditengah ya pop up nya tapi kek sebagian muncul di layar pada bagian yang di klik, intinya kek misal gw klik tanda seru di kanan atas maka pop up ya muncul di kanan atas jangan di tengah,
+Nah fungsi pop up ini buat nampilin timestamp dari karton yang di timbang itu berapa, jadi tiap nambah 1 karton ya timestamp terupdate terus,
+Inti kendala nya begini,
+Masalah utama itu pada trigger timestamp end packaging yang kadang error gak ngebuat sebuah timestamp, alhasil malah jadi muncul status running/idle terus,
+Nah gw mau mengakali dengan nambah fitur buat munculin timestamp tiap karton yang di timbang, jadi bener bener auto update tiap 1 karton yang di timbang,
+Biar data gak membebani database, maka record data 1 aja dan auto replace data baru, jadi timestamp yang udah udah ya jangan jadiin history yang malah membebani database, cukup record 1 aja lalu auto update,
+Lalu di pop up itu, ada button buat jadiin timestamp itu sebagai timestamp end packaging
+
+
+Jadi contohnya begini
+
+
+
+Lkjta JH161 1D 11 2026-12-07 10:00:00 running (!) 01 05
+
+Nah gw klik tanda seru tuh, terus muncul pop up
+Pallet 01 karton 05
+2026-12-07 16:00:00
+Insert End (atau apa gw gak tau istilah inggris yang cocok apa, tolong cari term yang cocok)
+
+Nah terus misal gw klik pas di pallet 7 karton 20 ,ternyata status idle padahal actual di lapangan itu udah ganti batch dan seharusnya pindah jadi timestamp,
+Maka gw klik tanda seru, terus gw klik insert end. Dan jadilah sebuah timestamp buat row "end" buat gantiin status idle di atas jadi timestamp, paham kan,
+
+
+Nah biar gak race condition dan gw gak salah nebak, buat aja supaya kalau ternyata eh dilapangan masih lanjut (karna ternyata output kurang dan perlu nambah karton lagi), maka buat supaya status timestamp yang end tadi udah tergenerate supaya jadi berubah running lagi, misal case ternyata trigger end packaging berhasil ya bagus, kalau ternyata malah gak ke terigger dan status idle ya pake cara tadi insert end,
+
+
+Nah inget, buat credential, supaya button insert end pas di klik itu supaya perlu masukin sandi dulu,
+Sandinya yaitu "admin123"
+Jadi perlu persetujuan gitu, supaya user lain gak sembarang input dan hanya gw admin yang bisa ngelakuin. Kerjakan
