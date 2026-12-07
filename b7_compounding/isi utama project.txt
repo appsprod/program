@@ -1,0 +1,36 @@
+Penjelasan Utama Apps Dashboard Monitoring Compounding
+
+Dashboard ini dibuat supaya kondisi compounding bisa dilihat langsung dalam satu layar, tanpa harus turun ke area atau menelepon operator. Semua informasi diambil dari aplikasi dan sensor yang sudah ada, karena B7 tidak memakai RFID seperti di Cikarang. Pengerjaannya dibagi per fase supaya tiap fase ada progres yang kelihatan, dengan sprint dua minggu per fase dan cek progres tiap dua hari. Dashboard ini tidak memakai URS dan tidak ada login.
+
+STORAGE
+
+1. Isinya produk apa
+Setiap storage menampilkan produk dan nomor batch yang sedang ada di dalamnya. Datanya diambil dari BatchTrack, karena setiap kali operator memindahkan produk ke storage, operator menekan tombol transfer ke storage di BatchTrack, dan dari situlah informasi produknya masuk ke dashboard. Detail produk bisa dilihat dengan mengklik gambar storage-nya.
+
+2. Kosong atau isi
+Status kosong atau isi dibaca dari sensor yang ada di bawah storage. Kalau storage terisi, sensor menyala oranye, dan kalau kosong menyala hijau. Sinyal sensor ini ditarik lewat PLC. Begitu storage kosong, nomor batch yang sebelumnya menempel di storage ikut hilang dari tampilan, tapi riwayat pemakaiannya tetap tersimpan di audit trail, supaya masih bisa dicek storage itu sebelumnya dipakai untuk produk apa. Fase 1 dashboard ini fokus di dua hal ini dulu: kosong atau isi, dan kalau isi, isinya produk apa.
+
+3. Bersih atau kotor, dan masa pakai berapa hari
+Storage menampilkan status bersih atau kotor, beserta sisa masa pakainya. Masa bersih storage adalah 7 hari, dihitung sejak storage selesai dicuci, dan terus berjalan mundur sampai nol. Masa pakai produk dihitung sejak produk pertama kali masuk ke storage, dan ini berbeda dengan masa bersih storage. Bagian ini masuk fase berikutnya, karena trigger CIP-nya masih dicari. CIP dilakukan kalau produk berganti, kalau sudah tiga campaign produk yang sama, atau kalau storage sudah dipakai selama satu minggu, tapi pemicu pastinya di sistem belum ditemukan.
+
+4. Nyambung ke jalur atau mesin mana
+Dashboard menampilkan storage ini sedang tersambung ke jalur atau mesin filling yang mana. Datanya diambil dengan mencocokkan nomor batch yang ada di storage dengan nomor batch yang sedang jalan di IPC Digital. Jadi kalau sebuah storage sedang dipakai untuk mengisi produk tertentu, kelihatan mesin mana yang sedang memakainya.
+
+5. Sedang CIP/CM atau tidak
+Storage menampilkan apakah sedang dilakukan CIP atau CM. Sama seperti pada poin 3, trigger CIP masih dicari, jadi penanda ini dibuat setelah pemicunya ditemukan pada fase berikutnya.
+
+MIXING TANK
+
+1. Lagi mixing storage apa
+Mixing tank menampilkan storage mana yang sedang di-mixing di dalamnya, supaya kelihatan bahan dari storage mana yang sedang diproses.
+
+2. Sudah selesai atau belum
+Mixing tank menampilkan apakah proses mixing sudah selesai atau masih berjalan, supaya kelihatan kapan mixing sudah bisa dilanjutkan ke tahap berikutnya.
+
+LABEL
+
+1. Karantina
+Begitu operator menekan tombol transfer ke storage di BatchTrack, produk tersebut otomatis berstatus karantina di dashboard, karena produknya masih hold dan belum dirilis. Label karantina tampil secara digital dan bisa diklik untuk melihat detailnya.
+
+2. Label rilis
+Begitu QC selesai menganalisa dan hasilnya oke, QC mencetak label rilis lewat Oracle. Saat tombol print ditekan, status di dashboard berubah menjadi rilis dan label rilis tampil secara digital. Tampilan label digital harus sama persis dengan label di Oracle, label rilis yang hijau, supaya QC tidak perlu lagi turun ke bawah untuk menempelkan label fisik, dan tidak ada lagi telepon menanyakan label yang belum ditempel. Untuk produk auto-release seperti LKXO dan LKSO, tidak ada label rilis, hanya label sedang proses. Produk tersebut dinyatakan rilis otomatis kalau hasil pH dan density-nya masuk standar di PPI, dan laporan hasilnya di-upload ke B7 Drive. Apakah label perlu paraf atau tidak masih diputuskan, usulannya paraf dibuat dengan cara tanda tangan langsung di layar seperti tanda tangan di PDF, tanpa perlu akun login. Trigger rilis dari Oracle juga masih dicari, karena percobaan lewat Python tidak berhasil dan cara utama membutuhkan akun admin Oracle milik Pak Imam.

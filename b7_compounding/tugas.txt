@@ -1,0 +1,64 @@
+jadi tugas kamu adalah, baca file /isi utama project.txt
+disitu ada penjelasan lengkap tentang bagaimana isi project ini,
+tapi gw mau lu ngebuat nya dengan versi ini
+
+tampilan halaman ada 2
+
+mixing.html
+storage.html
+
+
+UI UTAMA UBAH BIRU PUTIH MODERN SEO MENARIK CERAH SEPERTI MONITORING DI MANUFACTUR, dan ada sidebar, sidebar nya yaitu Mixing dan Storage, sidebar sisi kiri
+
+
+jadi dashboard.html ganti aja dengan kedua itu, karena kita mau rombak total,
+
+
+1. mixing.html
+
+
+berisi icon icon mixing tank ambil icon mixing tank yang unix terus nama yang gw sebutin di bawah itu di tempel di tengah icon mixing tank nya,
+ada 4 mesin utama
+a. Silverson
+b. Tetra 1
+c. Tetra 2
+d. Tetra 3
+
+
+nah, disini itu tiap mesin kasih data, datanya dari mana, gini gw jelasin logikanya dulu,
+
+di apps utama yaitu batchtrack (nama project), ada 3-4 card utama yang mau di fetch data nya,
+
+yaitu
+a. produksi (validasi 2)
+b. compounding (mixing tank)
+c. transfer storage 
+d. qc terima sample (ini opsional)
+
+
+nah ke empat itu, berasal dari database di row 
+a. tanggal_terima_val2
+b. tanggal_kirim_compounding
+c. mixing_tank (ini row nama mixing nya yaitu dari silverson-tetra3, dan bukan timestamp)
+d. storage_tank (ini juga sama yaitu nama storage nya)
+e. tanggal_kirim_ke_qc (nah ini misal di card transfer storage di kirim maka timestamp masuk database row ini)
+
+aturan yang disepakati itu begini,
+di project utama (batchtrack) operator itu mengirim data sebelum proses itu dimulai, contoh operator akan mulai mixing setelah kirim data batchtrack dulu baru lanjut real proses mixing di genba, dan proses lain juga begitu, 
+
+nah kendala nya adalah, batchtrack itu plain hanya nampilin data submit submit doang, tanpa ada visual nya, makanya gw mau visual kek ada icon mixing tank dan di mixing tank itu terdapat teks jelas dan visual jelas lagi proses produk apa
+
+nah kita pakai logika ini untuk monitoring mixing,
+gw mau data monitoring mixing tank itu di ambil setelah operator mengirim dari proses produksi (validasi 2) (nah gw disini bingung row nya pakai mana, lu baca fetch_flow.txt ya buat pahamin)
+
+kan setelah oeprator ngirim data dari produksi (validasi 2) logikanya batch tersebut sedang di mixing tank kan, nah nanti icon ui nya kek mixing tank lagi panas atau ada uap atau ada perubahan css supaya warna tank nya beda gitu menandakan bahwa mixing lagi proses, nahhh informasi kode batch dan kode product nomer work order/wo itu ya tampilin semua sesuai data yang ada dari batch track sama nama mixing tank dari row db mixing_tank,
+nah kemudian setelah mixing selesai dan oeprator ngirim data dari  compounding (mixing tank) maka lanjut ke (nomer 2)
+
+2. nah di nomer 2 ini untuk halaman storage.html
+
+disini nampilin daftar storage storage yang dikirim dari operator setelah operator ngirim data dari mixing tank tersebut, kan logikanya batch tersebut masuk ke storage kan, nah disini nama storage mengikuti yang ada dari row db storage_tank,
+
+mungkin itu dulu aja yang di kerjakan,
+
+sebenarnya kan ada banyak bagian yang perlu di masukin kaya masa pakai kotor, masa bersih, dari storage tank di pakai ke mesin mana, nah itu jadiin data dummy dulu aja, maksudku lu buat aja data dummy yang ada, yang penting informasi kedua halaman tentang mixing tank dan storage tank nya itu udah ada dulu,
+baru nanti lebih gampang dikembangin
