@@ -1,0 +1,64 @@
+kita update project baru, ini update an lumayan besar dan kompleks,
+
+1. sidebar kan ada 2, nah tambah 1 lagi yaitu ""filling""
+
+jadi ada 3
+
+2. jadiin D:\b7_3ws\b7_monitoring_comp\assets\Face-Cream-Filling-And-Capping-Machine.webp sebagai visual icon mesin nya, nah ubah format dan nama jadi filling.jpg dan hapus foto yang lama
+
+3. di sidebar filling ini, visual css sama kaya yang lain mixing dan storage, putih biru
+
+4. data utama di ambil dari DATABASE_NAME=db_3ws tampilin semua
+
+	"B7-PGDPRDD31": "SIG 5",
+	"B7-PGDPRDD44": "SIG 6",
+	"B7-PGDPRDD61": "UNIFILL B",
+	"B7-PGDBKPD13": "ILAPAK 5/8",
+	"B7-PGDPRDD33": "JOYEA",
+	"B7-PGDPRDD15": "ILAPAK 11",
+	"B7-PGDPRDD13": "ILAPAK 6/7",
+	"B7-PGDPRDD11": "ILAPAK 3/4",
+	"B7-PGDPRDD21": "ILAPAK 2/12",
+	"B7-PGDPRDD10": "ILAPAK 9/10",
+	"B7-PGDPRDD08": "ILAPAK 1",
+
+
+ignore b7pgd, fokus ke nama mesin kaya sig 5 sampai ilapak 1,
+
+nah jadi jumlah mesin ada 11 mesin,
+
+
+nah di infografis card mesin nampilin data ini
+
+WO KEMAS	MESIN	KODE PRODUK	KODE BATCH	AKUMULASI BATCH	START	END	PALLET	KARTON	RENDEMEN
+262008051-100	ILAPAK 9/10	LNKOA	JM322 1K	26	2026-12-09 03:44:28	
+RUNNING
+!
+02	0020	25.03%
+262008052-100	ILAPAK 6/7	LNKOA	JM323 1G	6	2026-12-09 03:30:24	
+RUNNING
+!
+02	0021	25.6%
+262008008-100	ILAPAK 1	LKKSB	JM106 1A	3	2026-12-08 20:52:58	
+IDLE
+!
+04	0017	39.01%
+262007979-100	SIG 5	POSNA	JM314 1A	19	2026-12-08 20:07:06	
+RUNNING
+!
+03	0011	4.78%
+262007961-100	SIG 6	PWSNH	JM335 1B	6	(mid) 2026-12-08 13:42:54	
+RUNNING
+!
+05	0031	70.35%
+262008057-100	ILAPAK 11	LPRGU	JM013 1L	1	2026-12-08 03:59:21	
+IDLE
+!
+07	0036	61.41%
+
+tapi dalam bentuk visual card,
+
+nah ke 11 mesin harus selalu ada dan muncul, kalau salah satu mesin misal gak ada status idle/running ya bikin supaya end nya timestamp, paham gak si maksudku, intinya ke 11 mesin harus selalu ada gitu,
+
+nah kalau ada case ngebug muncul 2 row padahal nama mesin sama karena bug trigger end packaging yang gagal, maka ambil data terbaru aja yang harus di tampilin, paham kan, kerjakan
+
