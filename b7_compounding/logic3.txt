@@ -1,0 +1,89 @@
+oke karena possible, gw mau lu sekarang update project ini dengan aturan berikut :
+
+buat project agar bisa auto kirim data ke public.tb_work_orders tadi pada row kirim_ke_filling dan mesin_filling, kan di project b7_3ws ini ada row 
+
+WO KEMAS	MESIN	KODE PRODUK	KODE BATCH	AKUMULASI BATCH	START	END	PALLET	KARTON	RENDEMEN
+
+nah yang bagian timestamp Start itu timestamp apapun entah yg ada tulisan (mid) itu tetep dikirim ke db batchtrack, tapi tulisan (mid) jangan sampai terkirim juga, jadikan saja sebagai timestamp format misal begini 	2026-12-08 15:52:26 , karena itu adalah aturan di db nya, nah agar tidak ada data invalid, auturan kecocokan pengiriman data batch di iket sesuai aturan ini
+
+"
+Pencocokan work order adalah bagian yang paling perlu dijaga. Kode yang ada mencocokkan batch root dengan no_batch, dan formula dengan kode_produk, lalu memakai nomor work order sebagai preferensi tambahan. Itu cukup sebagai dasar pencarian, tetapi belum membuktikan bahwa hasilnya selalu satu row. Sebelum update, sistem perlu memastikan kecocokannya tepat satu row; jangan update hanya berdasarkan batch atau timestamp. Aturan baca tersebut dijelaskan di fetch_flow.txt."
+
+nah sebagai referensi pencocokan data, ini adalah row row yang ada di db batchtrack
+
+D:\b7_3ws\assets\database_batchtrack\Screenshot 2026-12-08 233132.png
+D:\b7_3ws\assets\database_batchtrack\Screenshot 2026-12-08 233143.png
+D:\b7_3ws\assets\database_batchtrack\Screenshot 2026-12-08 233155.png
+D:\b7_3ws\assets\database_batchtrack\Screenshot 2026-12-08 233206.png
+D:\b7_3ws\assets\database_batchtrack\Screenshot 2026-12-08 233216.png
+
+
+
+lalu aturan penamaan mesin, 
+diproject utama b7_3ws kan penamaan seperti ini
+
+"B7-PGDPRDD31": "SIG 5",
+	"B7-PGDPRDD44": "SIG 6",
+	"B7-PGDPRDD61": "UNIFILL B",
+	"B7-PGDBKPD13": "ILAPAK 5/8",
+	"B7-PGDPRDD33": "JOYEA",
+	"B7-PGDPRDD15": "ILAPAK 11",
+	"B7-PGDPRDD13": "ILAPAK 6/7",
+	"B7-PGDPRDD11": "ILAPAK 3/4",
+	"B7-PGDPRDD21": "ILAPAK 2/12",
+	"B7-PGDPRDD10": "ILAPAK 9/10",
+	"B7-PGDPRDD08": "ILAPAK 1",
+
+
+
+ignore b7-pgdprd bla bla,
+fokus ke nama mesin ilapak, sig, joyea, unifill,
+
+
+nah sedangkan aturan penamaan di db batchtrack adalah
+
+
+Ilapak No 1
+Ilapak No 2
+Ilapak No 3
+Ilapak No 4
+Ilapak No 5
+Ilapak No 6
+Ilapak No 7
+Ilapak No 8
+Ilapak No 9
+Ilapak No 10
+Ilapak No 11
+Ilapak No 12
+Unifill B
+Unifill A
+SIG 5
+SIG 6
+JOYEA
+
+
+nah kita akali begini,
+
+nama yang di b7_3ws adalah misal ilapak2/12 maka di convert dan digunakan angka depan mesin aja jadinya Ilapak No 2, nah misal contoh lain Ilapak 3/4 maka jadinya Ilapak No 3 , ada per peran misal 3/4 2/12 dst itu aslinya dalam 1 batch di jalankan pada 2 mesin, tapi supaya konsisten mengikuti batchtrack maka pakai angka pertama di setiap mesin nya, sampai sini paham kan?
+
+contoh lain untuk UNIFILL B (kapital) itu tulis aja jadi Unifill B (huruf awal doang kapital), yang joyea udah sesuai si kapital, paham kan?
+
+, nah lalu aturan selanjutnya, supaya saya sebagai user juga ternotice bahwa batch itu terkirim ke db batchtrack maka di halaman D:\b7_3ws\templates\dashboard.html kan ada pop up di row "END" yaitu tanda seru yang saat di klik munculin informasi begini
+
+
+Pallet 04 Karton 0015
+×
+2026-12-08 23:32:24
+Set as End Timestamp
+
+nah itu tambah kaya alert misal batch ini terkirim ke batchtrack by sistem terus tanda centang ijo, misal jadinya
+
+Pallet 04 Karton 0015
+×
+2026-12-08 23:32:24
+terkirim ke batchtrack by system (centang ijo)
+Set as End Timestamp
+
+nah fitur spesial gini, kan di b7_3ws ada banyak data history nya ya, ya tiap kode batch dan kode produk dan wo lakukan pencocokan data aja, batch ini udah ke kirim di batchtrack belum pada row kirim_ke_filling dan mesin_filling lalu ada tanda di pop up tadi "terkirim ke batchtrack bla bla""
+
+tapi logikanya harusnya semua batch terkirim ya, soalnya setelah project ini di update harusnya engine udah auto ngirim data ke db batchtrack sehingga semua status pop up terkirim ke batchtrack centang ijo, paham semua kan, sekarang kerjakan
