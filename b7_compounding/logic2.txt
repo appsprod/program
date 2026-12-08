@@ -1,0 +1,59 @@
+coba analisa, possible apa enggak, di project root ini "D:\b7_3ws" kan ada kode buat monitoring batch, hasilnya kaya begini
+
+262008008-100	ILAPAK 1	LKKSB	JM106 1A	3	2026-12-08 20:52:58	
+RUNNING
+!
+02	0019	18.15%
+262008003-100	ILAPAK 6/7	LNKOA	JM321 1G	5	2026-12-08 20:46:23	
+RUNNING
+!
+04	0021	52.91%
+262007979-100	SIG 5	POSNA	JM314 1A	19	2026-12-08 20:07:06	
+IDLE
+!
+01	0039	1.96%
+262008002-100	ILAPAK 9/10	LNKOA	JM320 1K	25	2026-12-08 19:45:12	
+RUNNING
+!
+05	0022	67.13%
+262007988-100	ILAPAK 3/4	LKPTA	JM155 1D	14	2026-12-08 16:53:13	
+RUNNING
+!
+05	0001	52.38%
+262007961-100	SIG 6	PWSNH	JM335 1B	6	(mid) 2026-12-08 13:42:54	
+RUNNING
+!
+04	0011	47.73%
+
+
+nah kan ada project lain yaitu batchtrack 
+
+yang akses datanya ke
+
+DB_HOST="10.167.170.71"
+DB_PORT=5432
+DB_USER=user_compounding
+DB_PASSWORD=UserCompoundingB7!
+DB_NAME=db_batchtrack_go
+DB_SSLMODE=disable
+
+nah jadi kaya data dari db b7_3ws itu ngirim ke db_batchtrack_go , flow pengiriman gini, misal kita ambil contoh pake 1 data,
+
+262008029-100	ILAPAK 2/12	LKJTA	JM497 1M	1	2026-12-08 10:51:16	
+IDLE
+!
+07	0003	79.38%
+
+
+kan data diatas ada timestamp start yaitu 2026-12-08 10:51:16 dan mesin ILAPAK 2/12 , nah data timestamp start itu auto dikirim ke db db_batchtrack_go pada row kirim_ke_filling dan untuk nama mesin ILAPAK 2/12 itu dikirim ke row mesin_filling tapi disesuaikan namanya jadi Ilapak No 2 (bukan ilapak 2/12 karena aturan di db batchtrack itu pake format ilapak no ... bla bla), 
+
+nah coba di analisa dulu, itu possible apa enggak, kalau possible nanti baru aku kasih tau gimana aturan pengiriman yang gw mau
+
+
+
+
+
+
+
+
+
