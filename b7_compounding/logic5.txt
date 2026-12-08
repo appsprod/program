@@ -1,0 +1,173 @@
+aku ada perubahan besar di http://10.167.166.80:2035/filling, ini untuk menambahkan status cm atau enggak, jadi kondisi dilapangan begini, ada aturan bahwa suatu mesin harus cm itu ada 2 cara,
+yang pertama kalau masa pakai mesin udah mencapai beberapa hari misal 3 hari 4 hari 7 hari dst, atau jumlah batch yang di filling pada mesin tersebut itu sudah mencapai target, 
+
+aturan sebagai berikut
+
+
+No ITEM KODE PRODUK (untuk mesin liquid, semua filling liquid ilapak, misal ilapak 1, ilapak 5/8, dan setersunya, pokonya semua)
+RUAH
+PERIODE CLEANING JUMLAH 
+BATCH
+REFERENSI
+1 Komix Varian 
+Farma (Lokal 
+dan Ekspor)
+LNKO1, LKJT1, 
+LKPT1, LKNT1, 
+LKMC1, 
+LNKK1, LKKS1
+1x dalam 14 hari 27 Batch R-VC2-ILP-009-02
+2 Bejo Herbal
+Komix varian 
+herbal (sachet)
+Herbasip
+LBXT1
+LKXO1, LKXN1, 
+LKXJ1, LKXP1
+LBMA2
+1x dalam 7 hari 20 Batch R-VC2-ILP-008-01
+3 Red-Ginhawa LGRG1 1x setelah 
+campaign 2 Batch
+2 Batch R-VC2-ILP-008-01
+
+
+
+No ITEM KODE PRODUK 
+RUAH
+PERIODE CLEANING JUMLAH 
+BATCH
+REFERENSI
+4 Mixagrip Herbal 
+Greges
+LMHG1 1x dalam 3 hari 13 Batch R- VC2-ILP-005-01
+5 Entrostop herbal 
+anak
+LETS1 1x dalam 4 hari 4 Batch R-VU2-ILP-011-02
+6 Promag herbal LPRG3 1x dalam 3 hari 9 Batch R-VU2-ILP-008-03
+7 Promag suspensi LPRG4 1x dalam 3 hari 5 Batch R- VC2-ILP-011-02
+
+
+
+
+
+
+No ITEM KODE PRODUK (untuk mesin sig 5 dan sig 6)
+RUAH
+PERIODE CLEANING JUMLAH 
+BATCH
+REFERENSI
+1 B7 Puyer No.16 
+PWD/12SCH
+POSN1 1x dalam 30 hari 28 Batch R-VC2-RVS-005-03
+2 B7 Obat Maag 
+Waisan 
+PWD/12SCH
+PWSN1 1x dalam 30 hari 28 Batch R-VC2-RVS-005-03
+
+
+No ITEM KODE PRODUK  (untuk mesin UNifill B)
+RUAH
+PERIODE CLEANING JUMLAH 
+BATCH
+REFERENSI
+1 Komix Herbal 
+Original Tube
+LKXO1 1x dalam 5 hari 7 Batch R-VC2-UNF-002-04
+2 Komix Herbal 
+Lemon Tube
+LKXL1 1x dalam 5 hari 7 Batch R-VC2-UNF-002-04
+
+
+
+fokus pada kolom item, kode produk ruah, dan jumlah batch aja (misal 4 batch, 9 batch, dll)
+
+nah tahap pertama
+1. gw mau lu rapiin daftar itu buat sebuah master data , nah master data itu isi ada 3 ya, filling liquid (ilapak), sig 5/ sig 6, dan unifill B, tulis master data dan aturan brp batch nya dalam folder D:\b7_3ws\b7_monitoring_comp\assets dengan nama daftar_cm.txt
+
+
+2. lalu perhitungan kapan cm nya dari spreadsheet berikut
+
+aturan daftar mesin di lock disini
+
+	"B7-PGDPRDD31": "SIG 5",
+	"B7-PGDPRDD44": "SIG 6",
+	"B7-PGDPRDD61": "UNIFILL B",
+	"B7-PGDBKPD13": "ILAPAK 5/8",
+	"B7-PGDPRDD33": "JOYEA",
+	"B7-PGDPRDD15": "ILAPAK 11",
+	"B7-PGDPRDD13": "ILAPAK 6/7",
+	"B7-PGDPRDD11": "ILAPAK 3/4",
+	"B7-PGDPRDD21": "ILAPAK 2/12",
+	"B7-PGDPRDD10": "ILAPAK 9/10",
+	"B7-PGDPRDD08": "ILAPAK 1",
+
+ignore b7pgd dll fokus di nama mesin dig5 sampai ilapak 1,
+
+nah aslinya kalau di total ada 21 mesin, lu liat misal ilapak 5/8 aslinya itu ilapak 5 dan ilapak 8, tapi kita pakai aturan pakai mesin di depan nya aja ya, nah berikut daftar spreadaheet nya
+
+
+
+sebenarnya 1 spreadasheet mewakili 1 bulan doang, gak pertahun, jadi perbulan harus di update, cuman kita pakai ini dulu aja,
+
+
+bulan desember
+ilapak 6 https://docs.google.com/spreadsheets/d/1t0UhfY4llOf87FlZ5OX2BHGVeb2n7OofOwoNrLsfO4A/edit?gid=1158347907#gid=1158347907 
+ilapak 3 https://docs.google.com/spreadsheets/d/1t0UhfY4llOf87FlZ5OX2BHGVeb2n7OofOwoNrLsfO4A/edit?gid=1272172551#gid=1272172551
+ilapak 2 https://docs.google.com/spreadsheets/d/1t0UhfY4llOf87FlZ5OX2BHGVeb2n7OofOwoNrLsfO4A/edit?gid=1328263210#gid=1328263210
+ilapak 9 
+
+https://docs.google.com/spreadsheets/d/1t0UhfY4llOf87FlZ5OX2BHGVeb2n7OofOwoNrLsfO4A/edit?gid=1328263210#gid=1328263210
+
+
+
+ilapak 5
+https://docs.google.com/spreadsheets/d/1t0UhfY4llOf87FlZ5OX2BHGVeb2n7OofOwoNrLsfO4A/edit?gid=465826698#gid=465826698
+
+ilapak 1
+https://docs.google.com/spreadsheets/d/1t0UhfY4llOf87FlZ5OX2BHGVeb2n7OofOwoNrLsfO4A/edit?gid=1512045671#gid=1512045671
+ilapak 11
+https://docs.google.com/spreadsheets/d/1t0UhfY4llOf87FlZ5OX2BHGVeb2n7OofOwoNrLsfO4A/edit?gid=765831328#gid=765831328
+unifill B
+https://docs.google.com/spreadsheets/d/1t0UhfY4llOf87FlZ5OX2BHGVeb2n7OofOwoNrLsfO4A/edit?gid=2045715874#gid=2045715874
+JOyea
+https://docs.google.com/spreadsheets/d/1t0UhfY4llOf87FlZ5OX2BHGVeb2n7OofOwoNrLsfO4A/edit?gid=116375938#gid=116375938
+sig 5
+https://docs.google.com/spreadsheets/d/1t0UhfY4llOf87FlZ5OX2BHGVeb2n7OofOwoNrLsfO4A/edit?gid=1759057773#gid=1759057773
+sig 6
+https://docs.google.com/spreadsheets/d/1t0UhfY4llOf87FlZ5OX2BHGVeb2n7OofOwoNrLsfO4A/edit?gid=849026784#gid=849026784
+
+
+plis harusnya ini gimana ya biar simple, biar gw gak insert link satu satu, intinya semua informasi ada di spreadsheet itu, nah update an nya bakal begini ,
+
+di halaman
+
+http://10.167.166.80:2035/filling
+
+itu tambah status ""terakhir CM"
+
+
+
+nah acuan tersebut di ambil dari masing masing spreadsheet pada KOlom A baris nomer 28, untuk tanggal itu urutan nya D, G, J (tambah 3 tambah 3 kolom) sebagai acuan tanggal, nah di sepanjang kolom A baris 28, itu hanya akan muncul angka doang, tapi itulah acuan CM nya, nah kita ambil contoh 1 aja,
+
+ilapak 6
+https://docs.google.com/spreadsheets/d/1t0UhfY4llOf87FlZ5OX2BHGVeb2n7OofOwoNrLsfO4A/edit?gid=1158347907#gid=1158347907
+
+untuk CM adalah di tanggal 5 lalu liat baris 75 dan 76 itu disemua spreadasheet sama , di baris tersebut untuk informasi kode batch dan kode produk, nah jadi
+
+tanggal 5 adalah tanggal selesai CM dan batch awal yang jalan adalah LKMCB JL085, nah dari sinilah perhitungan akumulasi batch di mulai,
+
+jadi di http://10.167.166.80:2035/filling itu di ganti, akumulasi batch itu diganti nama jadi ""akumulasi batch after CM" dan fetch data nya dari spreadsheet tersebut, nah supaya web gak lola, semua data yang dari database lain itu di munculin dulu, data spreadsheet di visual kan pake loading bar untuk menandakan bahwa itu sedang me load data spreadsheet, nah kadang ada case misal di 3 shift itu (shift 1 shift2 shift 3) itu ada baru kelar di shift 3, maka data shift 3 yang jadi acuan start, misal ilapak 3 https://docs.google.com/spreadsheets/d/1t0UhfY4llOf87FlZ5OX2BHGVeb2n7OofOwoNrLsfO4A/edit?gid=1272172551#gid=1272172551 di kolom I itu kan tanggal 3 shift 1 baru kelar CM, nah data start dari situ yaitu jalan batch lkpta jm142, intinya kalau ada 3 angka di shift yang berdekatan, itu mendadakan cm belum selesai dan cm selesai di angka terakhir, kecuali kalau angka berjauhan melebihi 5 itu harusnya mendadakan bahwa itu siklus CM baru,
+
+
+nah balik ke awal, di konekin ke master data daftar_cm.txt itu visual nya gini
+
+tadi kan setelah CM maka jalan 1 produk, nah status CM itu jadi kek kurang, yaitu tanda mines aja, misal awal 9, terus jadi -8 terus -7 selama masih jalan produk itu, paham kan kecuali kalau di spreadsheet ternyata data di update CM ya berarti reset balik ke awal, kecuali kalau emang batch campaign mulus sampe jalan 9 batch, maka yang tadi mines dan harusnya 0, maka status berubah jadi merah dengan tulisan mesin harus CM, gitu, paham kan, kerjakan
+
+
+
+
+
+
+
+
+
