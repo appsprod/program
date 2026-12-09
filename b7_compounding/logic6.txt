@@ -1,0 +1,61 @@
+bikin file baru di root dengan nama cm_flow.txt menjelaskan gimana cara fetch data dari spreadsheet dan mesin mana aja yang di fetch (kaya yg gw kasih tadi), terus jelasin mekanisme nya, supaya ai paham konteks kalau gw nambah bulan baru (misal bulan selanjutnya kan januari 2027) itu harus pake data spreadsheet bulan baru itu, intinya pake spreadsheet bulan paling baru,, 
+
+
+lalu ada bug juga, project ini kalau gw akses di tabvlet atau laptop kecil itu tulisan nya da yang kepotong, kaya nomer batch LKXOB / JL876 atau LKXOB - JL876
+atau teks yg lain ada yang kepotong juga, jadi kaya gak fluid menyesuaikan ukuran device yang di akses, fix ini, 
+
+lalu tambah kolom pencarian mesin batch dll (semuanya ) di halaman http://10.167.166.80:2035/filling
+
+lalu masih di halaman filling, di semua card mesin, misal
+
+UNIFILL B
+RUNNING
+Mesin filling UNIFILL B
+WO KEMAS
+262008023-100
+KODE PRODUK
+LKXOB
+KODE BATCH
+JM878 1Y
+TERAKHIR CM
+07/12/2026
+PRODUK / BATCH AWAL SETELAH CM
+LKXOB / JL876
+AKUMULASI BATCH AFTER CM
+-
+STATUS CM
+BATCH BELUM ADA DI SPREADSHEET
+START
+01:26:30 10/12/2026
+END
+RUNNING
+PALLET
+03
+KARTON
+0019
+RENDEMEN
+21.43%
+
+
+
+nah di samping TERAKHIR CM itu tambah info "hari setelah CM"
+
+jadi urutan kiri kanan nya
+
+
+
+
+terakhir cm hari setelah cm
+akumulasi batch after cm produk/batch awal setelah cm
+
+
+nah ngitung hari setelah cm itu dihitung dari setelah tanggal terakhir cm nya, jadi misal contoh di atas kan TERAKHIR CM
+07/12/2026 nah berarti misal halaman masih di akses di tanggal 7 ya angka 0, di akses tanggal 8 = 1 , 9 =2, nyampe sekarang 12 berarti = 5 hari, jadi
+hari setelah CM
+5 hari
+
+
+paham kan, kerjakan
+
+
+
