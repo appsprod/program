@@ -1,0 +1,44 @@
+ada bug yaitu di halaman ini http://10.167.166.80:2035/filling di card ini 
+
+UNIFILL B
+RUNNING
+Mesin filling UNIFILL B
+WO KEMAS
+262008076-100
+KODE PRODUK
+LKXOB
+KODE BATCH
+JM879 1Y
+TERAKHIR CM
+07/12/2026
+HARI SETELAH CM
+3 hari
+AKUMULASI BATCH AFTER CM
+-1
+PRODUK / BATCH AWAL SETELAH CM
+LKXOB / JL876
+STATUS CM
+MESIN MENDEKATI CM
+START
+19:11:50 10/12/2026
+END
+RUNNING
+PALLET
+05
+KARTON
+0006
+RENDEMEN
+37.93%
+
+
+kan PRODUK / BATCH AWAL SETELAH CM
+LKXOB / JL876 , lalu melihat D:\b7_monitoring_comp\assets\daftar_cm.txt itu [UNIFILL_B]
+Komix Herbal Original Tube	LKXO1	5	7	HARI_ATAU_BATCH
+Komix Herbal Lemon Tube	LKXL1	5	7	HARI_ATAU_BATCH
+
+ini kan lagi jalan LKXOB/LKXO1 harusnya hitungan akumulasi itu 7 batch, lah ini kenapa baru jalan dari 876 ke 879 itu status nya ""AKUMULASI BATCH AFTER CM
+-1
+PRODUK / BATCH AWAL SETELAH CM
+LKXOB / JL876
+STATUS CM
+MESIN MENDEKATI CM"" lah ya salah, kan hitungan nya berarti baru jalan 4 batch, 876,877,878,879 kan harusnya -3 kok malah ini -1, perbaiki logic nya, dan pastikan di semua mesin (total card 11 mesin) gak ada yang nge bug begini dan salah hitung, karena krusial banget kalo salah, kerjakan 
